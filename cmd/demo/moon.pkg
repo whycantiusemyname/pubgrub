@@ -1,0 +1,7 @@
+import {
+  "whycantiusemyname/pubgrub",
+  "whycantiusemyname/pubgrub/semver",
+  "whycantiusemyname/pubgrub/solver",
+}
+
+pkgtype(kind: "executable")

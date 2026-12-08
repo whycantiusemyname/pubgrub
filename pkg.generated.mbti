@@ -1,0 +1,32 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "whycantiusemyname/pubgrub"
+
+import {
+  "whycantiusemyname/pubgrub/semver",
+  "whycantiusemyname/pubgrub/solver",
+}
+
+// Values
+pub fn format_conflict_report(@solver.SolveFailure[String, @semver.Version]) -> String
+
+pub fn format_lockfile(Map[String, @semver.Version]) -> String
+
+pub fn render_conflict_mermaid(@solver.SolveFailure[String, @semver.Version]) -> String
+
+// Errors
+
+// Types and methods
+pub struct SemverRegistry {
+  // private fields
+}
+pub fn SemverRegistry::add(Self, String, String, Array[(String, String)]) -> Unit raise @semver.SemverError
+pub fn SemverRegistry::new(policy? : @solver.SelectionPolicy) -> Self
+pub fn SemverRegistry::render_solution_mermaid(Self, Map[String, @semver.Version]) -> String
+pub fn SemverRegistry::resolve(Self, String, String) -> @solver.SolveResult[String, @semver.Version] raise @semver.SemverError
+pub fn SemverRegistry::set_policy(Self, @solver.SelectionPolicy) -> Unit
+pub fn SemverRegistry::verify(Self, String, String, Map[String, @semver.Version]) -> Result[Unit, String] raise @semver.SemverError
+pub fn SemverRegistry::yank(Self, String, String, String) -> Unit raise @semver.SemverError
+
+// Type aliases
+
+// Traits
