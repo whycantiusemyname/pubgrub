@@ -7,6 +7,12 @@ import {
 }
 
 // Values
+pub fn[P : Eq + Show, V : Compare + Eq + Show] format_report(SolveFailure[P, V]) -> String
+
+pub fn[P : Eq + Show, V : Compare + Eq + Show] render_conflict_mermaid(SolveFailure[P, V]) -> String
+
+pub fn[P : Hash + Eq + Compare + Show, V : Eq + Show] render_solution_mermaid(Provider[P, V], Map[P, V]) -> String
+
 pub fn[P : Hash + Eq + Compare, V : Compare + Eq] resolve(Provider[P, V], P, V) -> SolveResult[P, V]
 
 pub fn[P : Hash + Eq + Show, V : Compare + Eq + Show] verify_solution(Provider[P, V], P, V, Map[P, V]) -> Result[Unit, String]
@@ -32,6 +38,29 @@ pub(all) enum AssignmentKind[V] {
 pub(all) enum Dependencies[P, V] {
   Available(Array[(P, @ranges.Range[V])])
   Unavailable(String)
+}
+
+#derive(@debug.Debug)
+pub(all) enum DerivationTree[P, V] {
+  External(ExternalCause[P, V])
+  Derived(DerivedNode[P, V])
+}
+
+#derive(@debug.Debug)
+pub struct DerivedNode[P, V] {
+  incompat_id : Int32
+  terms : Map[P, Term[V]]
+  shared_ref_count : Int32
+  cause1 : DerivationTree[P, V]
+  cause2 : DerivationTree[P, V]
+}
+
+#derive(@debug.Debug)
+pub(all) enum ExternalCause[P, V] {
+  FromRoot(P, V)
+  NoVersions(P, @ranges.Range[V])
+  FromDependency(P, @ranges.Range[V], P, @ranges.Range[V])
+  Unavailable(P, @ranges.Range[V], String)
 }
 
 #derive(Eq, @debug.Debug)
@@ -116,6 +145,7 @@ pub struct SolveFailure[P, V] {
   incompatibilities : Array[Incompatibility[P, V]]
   stats : SolveStats
 }
+pub fn[P, V] SolveFailure::derivation_tree(Self[P, V]) -> DerivationTree[P, V]
 
 #derive(@debug.Debug)
 pub(all) enum SolveResult[P, V] {
