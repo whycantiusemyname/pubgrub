@@ -7,6 +7,9 @@ import {
 }
 
 // Values
+pub fn[P : Hash + Eq + Compare, V : Compare + Eq] resolve(Provider[P, V], P, V) -> SolveResult[P, V]
+
+pub fn[P : Hash + Eq + Show, V : Compare + Eq + Show] verify_solution(Provider[P, V], P, V, Map[P, V]) -> Result[Unit, String]
 
 // Errors
 
@@ -23,6 +26,12 @@ pub struct Assignment[P, V] {
 pub(all) enum AssignmentKind[V] {
   Decision(V)
   Derivation(Int32)
+}
+
+#derive(@debug.Debug)
+pub(all) enum Dependencies[P, V] {
+  Available(Array[(P, @ranges.Range[V])])
+  Unavailable(String)
 }
 
 #derive(Eq, @debug.Debug)
@@ -56,6 +65,19 @@ pub fn[P : Hash + Eq, V] Incompatibility::no_versions(P, @ranges.Range[V]) -> Se
 pub fn[P, V : Compare] Incompatibility::relation(Self[P, V], (P) -> Term[V]?) -> IncompatRelation[P]
 pub fn[P : Hash + Eq, V] Incompatibility::unavailable(P, @ranges.Range[V], String) -> Self[P, V]
 
+pub struct OfflineProvider[P, V] {
+  // private fields
+}
+pub fn[P : Hash + Eq, V : Compare + Eq] OfflineProvider::add_version(Self[P, V], P, V, Array[(P, @ranges.Range[V])]) -> Unit
+pub fn[P : Hash + Eq, V : Compare] OfflineProvider::choose_version(Self[P, V], P, @ranges.Range[V]) -> V?
+pub fn[P : Hash + Eq, V : Compare] OfflineProvider::count_matching(Self[P, V], P, @ranges.Range[V]) -> Int32
+pub fn[P : Hash + Eq, V : Eq] OfflineProvider::dependencies_of(Self[P, V], P, V) -> Dependencies[P, V]
+pub fn[P : Hash + Eq, V : Compare + Eq] OfflineProvider::mark_unavailable(Self[P, V], P, V, String) -> Unit
+pub fn[P : Hash + Eq, V] OfflineProvider::new(policy? : SelectionPolicy) -> Self[P, V]
+pub fn[P, V] OfflineProvider::set_policy(Self[P, V], SelectionPolicy) -> Unit
+pub fn[P : Hash + Eq, V : Compare + Eq] OfflineProvider::to_provider(Self[P, V]) -> Provider[P, V]
+pub fn[P : Hash + Eq, V] OfflineProvider::versions_of(Self[P, V], P) -> Array[V]
+
 pub struct PartialSolution[P, V] {
   assignments : Array[Assignment[P, V]]
   mut decision_level : Int32
@@ -72,6 +94,43 @@ pub fn[P, V] PartialSolution::extract_solution(Self[P, V]) -> Map[P, V]
 pub fn[P : Hash + Eq, V] PartialSolution::new() -> Self[P, V]
 pub fn[P : Hash + Eq, V] PartialSolution::term_of(Self[P, V], P) -> Term[V]?
 pub fn[P : Hash + Eq, V] PartialSolution::undecided_packages(Self[P, V]) -> Array[(P, @ranges.Range[V])]
+
+pub struct Provider[P, V] {
+  prioritize : (P, @ranges.Range[V]) -> Int32
+  choose_version : (P, @ranges.Range[V]) -> V?
+  get_dependencies : (P, V) -> Dependencies[P, V]
+}
+pub fn[P, V] Provider::new(prioritize~ : (P, @ranges.Range[V]) -> Int32, choose_version~ : (P, @ranges.Range[V]) -> V?, get_dependencies~ : (P, V) -> Dependencies[P, V]) -> Self[P, V]
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SelectionPolicy {
+  Highest
+  Lowest
+}
+
+#derive(@debug.Debug)
+pub struct SolveFailure[P, V] {
+  root : P
+  root_version : V
+  root_incompat_id : Int32
+  incompatibilities : Array[Incompatibility[P, V]]
+  stats : SolveStats
+}
+
+#derive(@debug.Debug)
+pub(all) enum SolveResult[P, V] {
+  Solved(Map[P, V], SolveStats)
+  NoSolution(SolveFailure[P, V])
+}
+
+#derive(Eq, @debug.Debug)
+pub struct SolveStats {
+  mut decisions : Int32
+  mut propagations : Int32
+  mut conflicts : Int32
+  mut backtracks : Int32
+  mut incompatibilities : Int32
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Term[V] {
