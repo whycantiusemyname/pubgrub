@@ -1,0 +1,56 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "whycantiusemyname/pubgrub/ranges"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Bound[V] {
+  Unbounded
+  Included(V)
+  Excluded(V)
+}
+
+#derive(Eq, @debug.Debug)
+pub struct Interval[V] {
+  lower : Bound[V]
+  upper : Bound[V]
+}
+
+#derive(Eq, @debug.Debug)
+pub struct Range[V] {
+  // private fields
+}
+pub fn[V : Eq] Range::as_singleton(Self[V]) -> V?
+pub fn[V : Compare] Range::between(V, V) -> Self[V]
+pub fn[V] Range::complement(Self[V]) -> Self[V]
+pub fn[V : Compare] Range::contains(Self[V], V) -> Bool
+pub fn[V : Compare] Range::difference(Self[V], Self[V]) -> Self[V]
+pub fn[V] Range::empty() -> Self[V]
+pub fn[V : Compare] Range::from_bounds(Bound[V], Bound[V]) -> Self[V]
+pub fn[V : Compare] Range::from_intervals(Array[Interval[V]]) -> Self[V]
+pub fn[V] Range::full() -> Self[V]
+pub fn[V] Range::higher_than(V) -> Self[V]
+pub fn[V : Compare] Range::intersection(Self[V], Self[V]) -> Self[V]
+pub fn[V] Range::intervals(Self[V]) -> ArrayView[Interval[V]]
+pub fn[V : Compare] Range::is_disjoint(Self[V], Self[V]) -> Bool
+pub fn[V] Range::is_empty(Self[V]) -> Bool
+pub fn[V] Range::is_full(Self[V]) -> Bool
+pub fn[V : Compare] Range::is_subset(Self[V], Self[V]) -> Bool
+pub fn[V] Range::lower_than(V) -> Self[V]
+pub fn[V] Range::singleton(V) -> Self[V]
+pub fn[V] Range::strictly_higher_than(V) -> Self[V]
+pub fn[V] Range::strictly_lower_than(V) -> Self[V]
+pub fn[V : Show + Eq] Range::to_string(Self[V]) -> String
+pub fn[V : Compare] Range::union(Self[V], Self[V]) -> Self[V]
+pub impl[V : Show + Eq] Show for Range[V]
+
+// Type aliases
+
+// Traits
