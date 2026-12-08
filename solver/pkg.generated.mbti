@@ -1,0 +1,107 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "whycantiusemyname/pubgrub/solver"
+
+import {
+  "moonbitlang/core/debug",
+  "whycantiusemyname/pubgrub/ranges",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct Assignment[P, V] {
+  pkg : P
+  term : Term[V]
+  decision_level : Int32
+  kind : AssignmentKind[V]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum AssignmentKind[V] {
+  Decision(V)
+  Derivation(Int32)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum IncompatCause[P, V] {
+  FromRoot(P, V)
+  NoVersions(P, @ranges.Range[V])
+  FromDependency(P, @ranges.Range[V], P, @ranges.Range[V])
+  Unavailable(P, @ranges.Range[V], String)
+  FromConflictResolution(Int32, Int32)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum IncompatRelation[P] {
+  Satisfied
+  AlmostSatisfied(P)
+  Contradicted
+  Inconclusive
+}
+
+#derive(@debug.Debug)
+pub struct Incompatibility[P, V] {
+  terms : Map[P, Term[V]]
+  cause : IncompatCause[P, V]
+}
+pub fn[P, V] Incompatibility::derived(Map[P, Term[V]], Int32, Int32) -> Self[P, V]
+pub fn[P : Show, V : Show + Eq] Incompatibility::format_terms(Self[P, V]) -> String
+pub fn[P : Hash + Eq, V] Incompatibility::from_dependency(P, @ranges.Range[V], P, @ranges.Range[V]) -> Self[P, V]
+pub fn[P : Hash + Eq, V] Incompatibility::from_root(P, V) -> Self[P, V]
+pub fn[P : Hash + Eq, V : Compare] Incompatibility::is_terminal(Self[P, V], P, V) -> Bool
+pub fn[P : Hash + Eq, V] Incompatibility::no_versions(P, @ranges.Range[V]) -> Self[P, V]
+pub fn[P, V : Compare] Incompatibility::relation(Self[P, V], (P) -> Term[V]?) -> IncompatRelation[P]
+pub fn[P : Hash + Eq, V] Incompatibility::unavailable(P, @ranges.Range[V], String) -> Self[P, V]
+
+pub struct PartialSolution[P, V] {
+  assignments : Array[Assignment[P, V]]
+  mut decision_level : Int32
+  current_terms : Map[P, Term[V]]
+  decisions : Map[P, V]
+  undecided_order : Array[P]
+}
+pub fn[P : Hash + Eq, V : Compare] PartialSolution::add_derivation(Self[P, V], P, Term[V], Int32) -> Unit
+pub fn[P : Hash + Eq, V : Compare] PartialSolution::backtrack(Self[P, V], Int32) -> Unit
+pub fn[P : Hash + Eq, V : Compare] PartialSolution::decide(Self[P, V], P, V) -> Unit
+pub fn[P : Hash + Eq, V] PartialSolution::decision_of(Self[P, V], P) -> V?
+pub fn[P : Eq, V : Compare] PartialSolution::earliest_satisfier(Self[P, V], P, Term[V]) -> Int32?
+pub fn[P, V] PartialSolution::extract_solution(Self[P, V]) -> Map[P, V]
+pub fn[P : Hash + Eq, V] PartialSolution::new() -> Self[P, V]
+pub fn[P : Hash + Eq, V] PartialSolution::term_of(Self[P, V], P) -> Term[V]?
+pub fn[P : Hash + Eq, V] PartialSolution::undecided_packages(Self[P, V]) -> Array[(P, @ranges.Range[V])]
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Term[V] {
+  Positive(@ranges.Range[V])
+  Negative(@ranges.Range[V])
+}
+pub fn[V] Term::any() -> Self[V]
+pub fn[V : Compare] Term::contains(Self[V], V) -> Bool
+pub fn[V] Term::empty() -> Self[V]
+pub fn[V] Term::exact(V) -> Self[V]
+pub fn[V : Compare] Term::intersection(Self[V], Self[V]) -> Self[V]
+pub fn[V : Compare] Term::is_disjoint(Self[V], Self[V]) -> Bool
+pub fn[V] Term::is_empty(Self[V]) -> Bool
+pub fn[V] Term::is_positive(Self[V]) -> Bool
+pub fn[V] Term::is_tautology(Self[V]) -> Bool
+pub fn[V] Term::negate(Self[V]) -> Self[V]
+pub fn[V] Term::positive_range(Self[V]) -> @ranges.Range[V]?
+pub fn[V : Compare] Term::relation(Self[V], Self[V]) -> TermRelation
+pub fn[V : Compare] Term::subset_of(Self[V], Self[V]) -> Bool
+pub fn[V : Show + Eq] Term::to_string(Self[V]) -> String
+pub fn[V : Compare] Term::union(Self[V], Self[V]) -> Self[V]
+pub impl[V : Show + Eq] Show for Term[V]
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TermRelation {
+  Satisfied
+  Contradicted
+  Inconclusive
+}
+
+// Type aliases
+
+// Traits
