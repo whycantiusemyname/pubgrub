@@ -1,0 +1,53 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "whycantiusemyname/pubgrub/semver"
+
+import {
+  "moonbitlang/core/debug",
+  "whycantiusemyname/pubgrub/ranges",
+}
+
+// Values
+pub fn parse_req(String) -> @ranges.Range[Version] raise SemverError
+
+pub fn parse_version(String) -> Version raise SemverError
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror SemverError {
+  InvalidVersion(String)
+  InvalidRequirement(String)
+}
+pub impl Show for SemverError
+
+// Types and methods
+#derive(Eq, Hash, @debug.Debug)
+pub(all) enum PreIdent {
+  Numeric(Int32)
+  AlphaNum(String)
+}
+pub impl Compare for PreIdent
+pub impl Show for PreIdent
+
+#derive(@debug.Debug)
+pub struct Version {
+  major : Int32
+  minor : Int32
+  patch : Int32
+  pre : Array[PreIdent]
+  build : Array[String]
+}
+pub fn Version::compare(Self, Self) -> Int32
+pub fn Version::is_prerelease(Self) -> Bool
+pub fn Version::lowest_pre(Int32, Int32, Int32) -> Self
+pub fn Version::new(Int32, Int32, Int32) -> Self
+pub fn Version::to_string(Self) -> String
+pub fn Version::with_meta(Int32, Int32, Int32, pre? : Array[PreIdent], build? : Array[String]) -> Self
+pub fn Version::without_build(Self) -> Self
+pub impl Compare for Version
+pub impl Eq for Version
+pub impl Hash for Version
+pub impl Show for Version
+
+// Type aliases
+
+// Traits
