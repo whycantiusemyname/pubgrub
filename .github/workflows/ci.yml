@@ -17,8 +17,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install MoonBit toolchain
-        uses: moonbit-community/setup-moonbit@v1
+      - name: Install MoonBit toolchain (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: Install MoonBit toolchain (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
+          Add-Content -Path $env:GITHUB_PATH -Value "$env:USERPROFILE\.moon\bin"
 
       - name: moon version
         run: moon version --all
@@ -27,12 +38,22 @@ jobs:
         run: moon check --deny-warn
 
       - name: format check
+        shell: bash
         run: |
           moon fmt
-          git diff --exit-code
+          git diff --ignore-cr-at-eol --exit-code
 
-      - name: moon test (all targets)
+      - name: moon test (all targets on Unix)
+        if: runner.os != 'Windows'
         run: moon test --target all
+
+      - name: moon test (wasm, wasm-gc, js on Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          moon test --target wasm
+          moon test --target wasm-gc
+          moon test --target js
 
       - name: run demo
         run: moon run cmd/demo
